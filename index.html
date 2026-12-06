@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إلى شهودي ❤️</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background: #000000;
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* خلفية الفيديو الكاملة */
+        .video-bg-wrapper {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        #bg-video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: contrast(1.08) brightness(0.85);
+        }
+
+        /* طبقة تعتيم خفيفة عشان الكلام والصور يبانوا بوضوح فوق الفيديو */
+        .video-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.52);
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* شاشة الباسورد */
+        #login-screen {
+            position: fixed;
+            inset: 0;
+            background: rgba(8, 8, 10, 0.96);
+            backdrop-filter: blur(14px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+
+        .login-box {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow: 0 0 35px rgba(255, 42, 95, 0.25);
+            padding: 40px 30px;
+            border-radius: 24px;
+            text-align: center;
+            max-width: 380px;
+            width: 100%;
+        }
+
+        .login-box h2 {
+            font-size: 1.7rem;
+            margin-bottom: 10px;
+            color: #ff4d79;
+            text-shadow: 0 0 15px rgba(255, 77, 121, 0.45);
+        }
+
+        .login-box p {
+            font-size: 0.95rem;
+            color: #d6d6d6;
+            margin-bottom: 25px;
+        }
+
+        .login-box input {
+            width: 100%;
+            padding: 14px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 77, 121, 0.5);
+            background: rgba(0, 0, 0, 0.65);
+            color: #fff;
+            font-size: 1.2rem;
+            text-align: center;
+            outline: none;
+            margin-bottom: 15px;
+            letter-spacing: 2px;
+            transition: 0.3s;
+        }
+
+        .login-box input:focus {
+            border-color: #ff2a5f;
+            box-shadow: 0 0 15px rgba(255, 42, 95, 0.5);
+        }
+
+        .btn-glow {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(45deg, #ff1e56, #ff4d79);
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 5px 20px rgba(255, 30, 86, 0.5);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn-glow:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(255, 30, 86, 0.8);
+        }
+
+        #error-msg {
+            color: #ff5c5c;
+            font-size: 0.9rem;
+            margin-top: 12px;
+            display: none;
+        }
+
+        /* المحتوى الرئيسي */
+        #main-content {
+            display: none;
+            position: relative;
+            z-index: 2;
+            max-width: 850px;
+            margin: 0 auto;
+            padding: 40px 20px 80px;
+            text-align: center;
+            animation: fadeIn 1.4s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* زر التحكم في صوت الفيديو */
+        .sound-control {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            color: #fff;
+            padding: 8px 15px;
+            border-radius: 50px;
+            cursor: pointer;
+            z-index: 100;
+            font-size: 0.85rem;
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .header-title {
+            font-size: 2.5rem;
+            font-weight: 900;
+            color: #fff;
+            text-shadow: 0 2px 20px rgba(0, 0, 0, 0.9);
+            margin-bottom: 10px;
+            margin-top: 20px;
+        }
+
+        .header-subtitle {
+            font-size: 1.1rem;
+            color: #e8e8e8;
+            margin-bottom: 35px;
+            text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+        }
+
+        /* قسم العداد */
+        .counter-section {
+            background: rgba(15, 15, 18, 0.68);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            border-radius: 20px;
+            padding: 25px 15px;
+            margin-bottom: 45px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+        }
+
+        .counter-title {
+            font-size: 1.2rem;
+            color: #ff85a2;
+            margin-bottom: 20px;
+            font-weight: 700;
+        }
+
+        .timer-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+        }
+
+        .time-box {
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            border-radius: 15px;
+            padding: 15px 5px;
+        }
+
+        .time-box span {
+            display: block;
+            font-size: 1.8rem;
+            font-weight: 900;
+            color: #fff;
+            text-shadow: 0 0 12px rgba(255, 77, 121, 0.6);
+        }
+
+        .time-box small {
+            font-size: 0.85rem;
+            color: #d4d4d4;
+        }
+
+        /* ألبوم الصور */
+        .gallery-title {
+            font-size: 1.6rem;
+            color: #fff;
+            text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9);
+            margin-bottom: 25px;
+            font-weight: 700;
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 50px;
+        }
+
+        .photo-card {
+            background: rgba(15, 15, 18, 0.72);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 20px;
+            padding: 15px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .photo-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 10px 25px rgba(255, 42, 95, 0.3);
+        }
+
+        .photo-card img {
+            width: 100%;
+            height: 300px;
+            object-fit: cover;
+            border-radius: 14px;
+            margin-bottom: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+
+        .photo-caption {
+            font-size: 1.05rem;
+            color: #fff0f3;
+            font-weight: 600;
+            line-height: 1.6;
+        }
+
+        /* قسم الرسالة المخفية */
+        .secret-section {
+            margin-top: 30px;
+        }
+
+        #reveal-btn {
+            max-width: 260px;
+            font-size: 1.2rem;
+            padding: 16px 30px;
+            border-radius: 50px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 30, 86, 0.7); }
+            70% { box-shadow: 0 0 0 18px rgba(255, 30, 86, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(255, 30, 86, 0); }
+        }
+
+        #love-letter {
+            display: none;
+            margin-top: 30px;
+            background: rgba(12, 12, 15, 0.88);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 77, 121, 0.55);
+            border-radius: 24px;
+            padding: 35px 25px;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.8);
+            text-align: right;
+            line-height: 2;
+            font-size: 1.15rem;
+            color: #fff0f3;
+            animation: popIn 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.85); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .signature {
+            margin-top: 25px;
+            text-align: left;
+            font-weight: 900;
+            font-size: 1.3rem;
+            color: #ff4d79;
+        }
+
+        @media (max-width: 500px) {
+            .header-title { font-size: 2rem; }
+            .time-box span { font-size: 1.4rem; }
+            .photo-card img { height: 260px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- خلفية الفيديو -->
+    <div class="video-bg-wrapper">
+        <video id="bg-video" loop playsinline preload="auto">
+            <source src="video_1.mp4" type="video/mp4">
+        </video>
+    </div>
+    <div class="video-overlay"></div>
+
+    <!-- شاشة الباسورد -->
+    <div id="login-screen">
+        <div class="login-box">
+            <h2>مكاننا الخاص ❤️</h2>
+            <p>اكتبي الباسورد يا شوشتي عشان تشوفي المفاجأة</p>
+            <input type="text" id="password-input" placeholder="اكتبي الباسورد هنا..." autocomplete="off">
+            <button class="btn-glow" onclick="checkPassword()">دخول ✨</button>
+            <p id="error-msg">الباسورد غلط يا روحي.. جربي تاني ❤️</p>
+        </div>
+    </div>
+
+    <!-- محتوى الموقع الرئيسي -->
+    <div id="main-content">
+        <button class="sound-control" onclick="toggleSound()" id="sound-btn">
+            🔊 كتم الصوت
+        </button>
+
+        <h1 class="header-title">بحبك يا شوشتي ❤️</h1>
+        <p class="header-subtitle">كل لحظة معاكي هي أحلى حاجة حصلتلي في حياتي</p>
+
+        <!-- العداد -->
+        <div class="counter-section">
+            <div class="counter-title">بقالنا سوا من يوم 3/12/2026 ✨</div>
+            <div class="timer-grid">
+                <div class="time-box">
+                    <span id="days">0</span>
+                    <small>يوم</small>
+                </div>
+                <div class="time-box">
+                    <span id="hours">0</span>
+                    <small>ساعة</small>
+                </div>
+                <div class="time-box">
+                    <span id="minutes">0</span>
+                    <small>دقيقة</small>
+                </div>
+                <div class="time-box">
+                    <span id="seconds">0</span>
+                    <small>ثانية</small>
+                </div>
+            </div>
+        </div>
+
+        <!-- ألبوم الصور -->
+        <h2 class="gallery-title">بنوتة قلبي 📸</h2>
+        <div class="gallery-grid">
+            <div class="photo-card">
+                <img src="1.jpg" alt="صورة 1">
+                <p class="photo-caption">أحلى صدفة في عمري كله ❤️</p>
+            </div>
+
+            <div class="photo-card">
+                <img src="2.jpg" alt="صورة 2">
+                <p class="photo-caption">معاكي إنتي بس الدنيا بتضحكلي ✨</p>
+            </div>
+
+            <div class="photo-card">
+                <img src="3.jpg" alt="صورة 3">
+                <p class="photo-caption">ربنا يديمك نعمة في حياتي يا شوشتي 💍</p>
+            </div>
+
+            <div class="photo-card">
+                <img src="4.jpg" alt="صورة 4">
+                <p class="photo-caption">أنتي المكان اللي قلبي بيرتاح فيه 🏡💗</p>
+            </div>
+        </div>
+
+        <!-- زر الرسالة -->
+        <div class="secret-section">
+            <button id="reveal-btn" class="btn-glow" onclick="showLetter()">اضغطي هنا 💌</button>
+            
+            <div id="love-letter">
+                <p>
+                    إنتي مش بس حبيبتي إنتي صاحبتي وأختي وبنتي وكل دنيتي ضحكتك لوحدها كفيلة تنسيني أي تعب أو ضغط في يومي وعينيكي فيها سحر بيخطفني كل مرة ببصلك فيها كأني بشوفك لأول مرة ربنا يخليكي ليا وميحرمنيش من طيبة قلبك ولا من وجودك في حياتي أبدا
+                    <br><br>
+                    بوعدك يا روح قلبي إني هفضل جنبك في الحلوة قبل المرة وهفضل سندك وضهرك في أي وقت تحتاجيني فيه كل يوم بيعدي وإحنا سوا حبي ليكي بيكبر أكتر وأكتر. بحبك أوي يا أغلى حاجة في حياتي
+                </p>
+                <div class="signature">— حبيبك يزيد ❤️</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const bgVideo = document.getElementById('bg-video');
+        let isMuted = false;
+
+        // التحقق من الباسورد وتشغيل الفيديو بالصوت
+        function checkPassword() {
+            const input = document.getElementById('password-input').value.trim();
+            const errorMsg = document.getElementById('error-msg');
+            
+            if (input === '22/8' || input === '22-8' || input === '2208' || input === '22/08') {
+                document.getElementById('login-screen').style.opacity = '0';
+                setTimeout(() => {
+                    document.getElementById('login-screen').style.display = 'none';
+                    document.getElementById('main-content').style.display = 'block';
+                }, 800);
+
+                // تشغيل الفيديو مع الصوت
+                bgVideo.muted = false;
+                bgVideo.play().then(() => {
+                    isMuted = false;
+                    document.getElementById('sound-btn').innerText = '🔊 كتم الصوت';
+                }).catch(() => {
+                    // احتياطي لو المتصفح منع الصوت لأي سبب يشغله صامت ويظهر زر فتح الصوت
+                    bgVideo.muted = true;
+                    bgVideo.play();
+                    isMuted = true;
+                    document.getElementById('sound-btn').innerText = '🔇 تشغيل الصوت';
+                });
+            } else {
+                errorMsg.style.display = 'block';
+            }
+        }
+
+        document.getElementById('password-input').addEventListener('keypress', function (e) {
+            if (e.key === 'Enter') {
+                checkPassword();
+            }
+        });
+
+        function toggleSound() {
+            const btn = document.getElementById('sound-btn');
+            if (isMuted) {
+                bgVideo.muted = false;
+                bgVideo.play();
+                btn.innerText = '🔊 كتم الصوت';
+                isMuted = false;
+            } else {
+                bgVideo.muted = true;
+                btn.innerText = '🔇 تشغيل الصوت';
+                isMuted = true;
+            }
+        }
+
+        // العداد المباشر من يوم 3/12/2026
+        const startDate = new Date('2026-12-03T00:00:00').getTime();
+
+        function updateCounter() {
+            const now = new Date().getTime();
+            const diff = now - startDate;
+
+            if (diff > 0) {
+                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+                document.getElementById('days').innerText = days;
+                document.getElementById('hours').innerText = hours;
+                document.getElementById('minutes').innerText = minutes;
+                document.getElementById('seconds').innerText = seconds;
+            }
+        }
+        setInterval(updateCounter, 1000);
+        updateCounter();
+
+        // إظهار الرسالة عند الضغط على الزر
+        function showLetter() {
+            const letter = document.getElementById('love-letter');
+            const btn = document.getElementById('reveal-btn');
+            btn.style.display = 'none';
+            letter.style.display = 'block';
+        }
+    </script>
+</body>
+</html>
